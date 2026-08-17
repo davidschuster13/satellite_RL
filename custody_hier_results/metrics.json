@@ -1,0 +1,546 @@
+{
+  "comm": {
+    "x": [
+      5000,
+      8000,
+      10000,
+      11000,
+      15000,
+      20000
+    ],
+    "series": {
+      "greedy": [
+        0.4175,
+        0.4135,
+        0.433,
+        0.4175,
+        0.4185,
+        0.4185
+      ],
+      "auction": [
+        0.9035,
+        0.9045,
+        0.9109999999999999,
+        0.9055,
+        0.9100000000000001,
+        0.9100000000000001
+      ],
+      "hier_heuristic": [
+        0.9055,
+        0.906,
+        0.9119999999999999,
+        0.906,
+        0.9110000000000001,
+        0.9110000000000001
+      ],
+      "privileged": [
+        0.891,
+        0.891,
+        0.891,
+        0.891,
+        0.891,
+        0.891
+      ]
+    }
+  },
+  "noise": {
+    "x": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.85
+    ],
+    "series": {
+      "greedy": [
+        0.741,
+        0.609,
+        0.4175,
+        0.25450000000000006,
+        0.093
+      ],
+      "auction": [
+        0.9145,
+        0.9139999999999999,
+        0.9055,
+        0.897,
+        0.6835000000000001
+      ],
+      "hier_heuristic": [
+        0.9145,
+        0.9129999999999999,
+        0.906,
+        0.899,
+        0.6855
+      ],
+      "privileged": [
+        0.891,
+        0.891,
+        0.891,
+        0.891,
+        0.891
+      ]
+    }
+  },
+  "scale": {
+    "x": [
+      4,
+      8,
+      12
+    ],
+    "series": {
+      "greedy": [
+        0.4105555555555555,
+        0.45999999999999996,
+        0.45472222222222214
+      ],
+      "auction": [
+        0.9016666666666666,
+        0.8144444444444444,
+        0.7563888888888889
+      ],
+      "hier_heuristic": [
+        0.9022222222222223,
+        0.8155555555555555,
+        0.7611111111111112
+      ],
+      "privileged": [
+        0.888888888888889,
+        0.8733333333333334,
+        0.8391666666666666
+      ]
+    }
+  },
+  "comparison_heuristics": {
+    "easy": {
+      "random": {
+        "custody": 0.35375,
+        "handoffs": 7.4,
+        "fuel_used": 0.0,
+        "comm_volume": 6.0,
+        "stress_success": 0.0,
+        "mean_tail_custody": 0.3616666666666667,
+        "custody_std": 0.026464074180334037,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "greedy": {
+        "custody": 0.9170833333333335,
+        "handoffs": 7.2,
+        "fuel_used": 0.0,
+        "comm_volume": 6.0,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.9033333333333333,
+        "custody_std": 0.03297726489568231,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "auction": {
+        "custody": 0.90625,
+        "handoffs": 8.8,
+        "fuel_used": 0.0,
+        "comm_volume": 6.0,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8883333333333333,
+        "custody_std": 0.05445436417568179,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "hier_heuristic": {
+        "custody": 0.90625,
+        "handoffs": 8.8,
+        "fuel_used": 0.0,
+        "comm_volume": 6.0,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8883333333333333,
+        "custody_std": 0.05445436417568179,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "privileged": {
+        "custody": 0.8862500000000001,
+        "handoffs": 0.0,
+        "fuel_used": 0.0,
+        "comm_volume": 6.0,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8783333333333333,
+        "custody_std": 0.05685019300270177,
+        "n": 5.0,
+        "source": "heuristic"
+      }
+    },
+    "medium": {
+      "random": {
+        "custody": 0.1975,
+        "handoffs": 2.0,
+        "fuel_used": 0.0,
+        "comm_volume": 4.129166666666666,
+        "stress_success": 0.0,
+        "mean_tail_custody": 0.22833333333333333,
+        "custody_std": 0.014092945437739804,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "greedy": {
+        "custody": 0.47833333333333333,
+        "handoffs": 8.2,
+        "fuel_used": 0.0,
+        "comm_volume": 4.125833333333333,
+        "stress_success": 0.8,
+        "mean_tail_custody": 0.4966666666666666,
+        "custody_std": 0.029243945242277632,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "auction": {
+        "custody": 0.9041666666666666,
+        "handoffs": 8.2,
+        "fuel_used": 0.0,
+        "comm_volume": 4.125833333333333,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8916666666666666,
+        "custody_std": 0.047305889931616565,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "hier_heuristic": {
+        "custody": 0.9037499999999999,
+        "handoffs": 8.4,
+        "fuel_used": 2.6,
+        "comm_volume": 4.134166666666667,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8916666666666666,
+        "custody_std": 0.04490344579700365,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "privileged": {
+        "custody": 0.8862500000000001,
+        "handoffs": 0.0,
+        "fuel_used": 0.0,
+        "comm_volume": 4.125833333333333,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8783333333333333,
+        "custody_std": 0.05685019300270177,
+        "n": 5.0,
+        "source": "heuristic"
+      }
+    },
+    "hard": {
+      "random": {
+        "custody": 0.17166666666666666,
+        "handoffs": 2.0,
+        "fuel_used": 0.0,
+        "comm_volume": 3.066666666666667,
+        "stress_success": 0.0,
+        "mean_tail_custody": 0.17666666666666664,
+        "custody_std": 0.009556120784316427,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "greedy": {
+        "custody": 0.41833333333333333,
+        "handoffs": 7.8,
+        "fuel_used": 0.0,
+        "comm_volume": 2.986666666666667,
+        "stress_success": 0.2,
+        "mean_tail_custody": 0.4416666666666667,
+        "custody_std": 0.016319296689638465,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "auction": {
+        "custody": 0.8975,
+        "handoffs": 7.8,
+        "fuel_used": 0.0,
+        "comm_volume": 2.986666666666667,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.885,
+        "custody_std": 0.047769702159888364,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "hier_heuristic": {
+        "custody": 0.8995833333333334,
+        "handoffs": 7.8,
+        "fuel_used": 1.2800000000000002,
+        "comm_volume": 3.0025,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8916666666666666,
+        "custody_std": 0.04886560367193085,
+        "n": 5.0,
+        "source": "heuristic"
+      },
+      "privileged": {
+        "custody": 0.8862500000000001,
+        "handoffs": 0.0,
+        "fuel_used": 0.0,
+        "comm_volume": 2.986666666666667,
+        "stress_success": 1.0,
+        "mean_tail_custody": 0.8783333333333333,
+        "custody_std": 0.05685019300270177,
+        "n": 5.0,
+        "source": "heuristic"
+      }
+    }
+  },
+  "ablation_heuristics": {
+    "random": 0.17166666666666666,
+    "greedy": 0.41833333333333333,
+    "auction": 0.8975,
+    "hier_heuristic": 0.8995833333333334,
+    "privileged": 0.8862500000000001,
+    "hier_no_comm_limit": 0.9008333333333333,
+    "hier_no_noise": 0.9066666666666666,
+    "greedy_no_noise": 0.7383333333333333
+  },
+  "trained": {
+    "shared_ppo": {
+      "iter": 16,
+      "return": 10708.27,
+      "custody": 0.4895833333333333,
+      "custody_std": 0.00947095951179572
+    },
+    "hier_comm": {
+      "iter": 20,
+      "return": 19557.78,
+      "custody": 0.923611111111111,
+      "custody_std": 0.0019641855032960106
+    }
+  },
+  "training_history": {
+    "shared_ppo": [
+      {
+        "iter": 0,
+        "return": NaN,
+        "custody": 0.02291666666666667,
+        "custody_std": 0.005103103630798288
+      },
+      {
+        "iter": 1,
+        "return": 4641.4375,
+        "custody": 0.30069444444444443,
+        "custody_std": 0.01206815777568248
+      },
+      {
+        "iter": 2,
+        "return": 4889.294117647059,
+        "custody": 0.40138888888888885,
+        "custody_std": 0.008729031312483699
+      },
+      {
+        "iter": 3,
+        "return": 5237.12,
+        "custody": 0.4527777777777778,
+        "custody_std": 0.00428084305761733
+      },
+      {
+        "iter": 4,
+        "return": 5550.39705882353,
+        "custody": 0.44027777777777777,
+        "custody_std": 0.00354098577332831
+      },
+      {
+        "iter": 5,
+        "return": 5800.285714285715,
+        "custody": 0.44166666666666665,
+        "custody_std": 0.02211344906679258
+      },
+      {
+        "iter": 6,
+        "return": 6118.7,
+        "custody": 0.45555555555555555,
+        "custody_std": 0.011326046132152852
+      },
+      {
+        "iter": 7,
+        "return": 6608.27,
+        "custody": 0.45416666666666666,
+        "custody_std": 0.006133167268283231
+      },
+      {
+        "iter": 8,
+        "return": 7233.57,
+        "custody": 0.45416666666666666,
+        "custody_std": 0.009001028747788688
+      },
+      {
+        "iter": 9,
+        "return": 7671.23,
+        "custody": 0.46249999999999997,
+        "custody_std": 0.007414637675021743
+      },
+      {
+        "iter": 10,
+        "return": 8189.37,
+        "custody": 0.4701388888888889,
+        "custody_std": 0.0019641855032959585
+      },
+      {
+        "iter": 11,
+        "return": 8716.76,
+        "custody": 0.4763888888888889,
+        "custody_std": 0.005973836991001826
+      },
+      {
+        "iter": 12,
+        "return": 9208.91,
+        "custody": 0.48194444444444445,
+        "custody_std": 0.00428084305761733
+      },
+      {
+        "iter": 13,
+        "return": 9636.96,
+        "custody": 0.47847222222222224,
+        "custody_std": 0.00856168611523468
+      },
+      {
+        "iter": 14,
+        "return": 9992.42,
+        "custody": 0.4840277777777778,
+        "custody_std": 0.009672491859155648
+      },
+      {
+        "iter": 15,
+        "return": 10311.16,
+        "custody": 0.4840277777777778,
+        "custody_std": 0.009672491859155648
+      },
+      {
+        "iter": 16,
+        "return": 10708.27,
+        "custody": 0.4895833333333333,
+        "custody_std": 0.00947095951179572
+      }
+    ],
+    "hier_comm": [
+      {
+        "iter": 0,
+        "return": NaN,
+        "custody": 0.46875,
+        "custody_std": 0.0017010345435994232
+      },
+      {
+        "iter": 1,
+        "return": -2508.875,
+        "custody": 0.8152777777777779,
+        "custody_std": 0.011326046132152852
+      },
+      {
+        "iter": 2,
+        "return": -1777.0294117647059,
+        "custody": 0.9118055555555555,
+        "custody_std": 0.005973836991001803
+      },
+      {
+        "iter": 3,
+        "return": -879.98,
+        "custody": 0.9,
+        "custody_std": 0.007795119555779017
+      },
+      {
+        "iter": 4,
+        "return": 238.23529411764707,
+        "custody": 0.9145833333333333,
+        "custody_std": 0.0029462782549439376
+      },
+      {
+        "iter": 5,
+        "return": 1225.797619047619,
+        "custody": 0.9180555555555555,
+        "custody_std": 0.0009820927516479793
+      },
+      {
+        "iter": 6,
+        "return": 2425.48,
+        "custody": 0.9166666666666666,
+        "custody_std": 0.004500514373894383
+      },
+      {
+        "iter": 7,
+        "return": 4341.39,
+        "custody": 0.9250000000000002,
+        "custody_std": 0.006804138174397738
+      },
+      {
+        "iter": 8,
+        "return": 6625.6,
+        "custody": 0.9229166666666666,
+        "custody_std": 0.00294627825494399
+      },
+      {
+        "iter": 9,
+        "return": 8554.06,
+        "custody": 0.9229166666666666,
+        "custody_std": 0.00294627825494399
+      },
+      {
+        "iter": 10,
+        "return": 10503.14,
+        "custody": 0.9194444444444444,
+        "custody_std": 0.006874649261535895
+      },
+      {
+        "iter": 11,
+        "return": 12080.74,
+        "custody": 0.9187500000000001,
+        "custody_std": 0.009470959511795747
+      },
+      {
+        "iter": 12,
+        "return": 13535.62,
+        "custody": 0.9180555555555555,
+        "custody_std": 0.011947673982003653
+      },
+      {
+        "iter": 13,
+        "return": 14730.76,
+        "custody": 0.9215277777777778,
+        "custody_std": 0.00392837100659197
+      },
+      {
+        "iter": 14,
+        "return": 15827.01,
+        "custody": 0.9222222222222222,
+        "custody_std": 0.003928371006591969
+      },
+      {
+        "iter": 15,
+        "return": 16698.98,
+        "custody": 0.9194444444444444,
+        "custody_std": 0.004280843057617377
+      },
+      {
+        "iter": 16,
+        "return": 17388.83,
+        "custody": 0.9236111111111112,
+        "custody_std": 0.002598373185259712
+      },
+      {
+        "iter": 17,
+        "return": 18066.52,
+        "custody": 0.9215277777777778,
+        "custody_std": 0.003540985773328361
+      },
+      {
+        "iter": 18,
+        "return": 18656.45,
+        "custody": 0.9215277777777778,
+        "custody_std": 0.0009820927516480315
+      },
+      {
+        "iter": 19,
+        "return": 19154.71,
+        "custody": 0.9194444444444444,
+        "custody_std": 0.002598373185259722
+      },
+      {
+        "iter": 20,
+        "return": 19557.78,
+        "custody": 0.923611111111111,
+        "custody_std": 0.0019641855032960106
+      }
+    ]
+  },
+  "note": "Heuristic names (greedy, auction, hier_heuristic, privileged, random) are hand-coded controllers. RL names (shared_ppo, hier_comm, ippo, centralized_ppo) appear only after PPO training; iter 0 is an untrained net."
+}
