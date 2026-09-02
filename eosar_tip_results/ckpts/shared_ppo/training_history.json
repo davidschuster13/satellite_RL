@@ -1,0 +1,138 @@
+[
+  {
+    "iter": 0,
+    "return": NaN,
+    "successes_per_episode": 3.0,
+    "successes_std": 0.816496580927726,
+    "quality_per_episode": 2.5040836898297916,
+    "confirmed_coverage": 0.4444444444444444
+  },
+  {
+    "iter": 1,
+    "return": 2268.89289570444,
+    "successes_per_episode": 22.0,
+    "successes_std": 5.715476066494082,
+    "quality_per_episode": 13.744951960919485,
+    "confirmed_coverage": 0.5555555555555555
+  },
+  {
+    "iter": 2,
+    "return": 2311.5357507822855,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.126571801287014,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 3,
+    "return": 2385.866140781527,
+    "successes_per_episode": 39.666666666666664,
+    "successes_std": 4.642796092394707,
+    "quality_per_episode": 23.832630509722616,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 4,
+    "return": 2423.3385677107008,
+    "successes_per_episode": 41.0,
+    "successes_std": 4.96655480858378,
+    "quality_per_episode": 24.017645841731678,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 5,
+    "return": 2445.6624501485576,
+    "successes_per_episode": 41.0,
+    "successes_std": 4.96655480858378,
+    "quality_per_episode": 24.017645841731678,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 6,
+    "return": 2461.985014970988,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.11832284341594,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 7,
+    "return": 2493.933770045387,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.1142516959155,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 8,
+    "return": 2554.7681498071697,
+    "successes_per_episode": 41.333333333333336,
+    "successes_std": 4.714045207910317,
+    "quality_per_episode": 24.438954034651136,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 9,
+    "return": 2587.2534800281423,
+    "successes_per_episode": 41.333333333333336,
+    "successes_std": 4.714045207910317,
+    "quality_per_episode": 24.438954034651136,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 10,
+    "return": 2632.129447799305,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.1142516959155,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 11,
+    "return": 2667.8824499131924,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.1142516959155,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 12,
+    "return": 2687.5284578584633,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.1142516959155,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 13,
+    "return": 2715.06935402949,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.898979485566356,
+    "quality_per_episode": 25.10865594521238,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 14,
+    "return": 2716.1058158459796,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.1142516959155,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 15,
+    "return": 2718.0379542595865,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.1142516959155,
+    "confirmed_coverage": 1.0
+  },
+  {
+    "iter": 16,
+    "return": 2734.0665421634567,
+    "successes_per_episode": 42.0,
+    "successes_std": 4.320493798938574,
+    "quality_per_episode": 25.1142516959155,
+    "confirmed_coverage": 1.0
+  }
+]

@@ -1,46 +1,49 @@
 # satellite_RL
 
-Communication-aware hierarchical multi-agent RL for persistent satellite custody.
-Package for an MDPI Aerospace / Sensors paper. Isolated from SADIE.
+Two isolated satellite MARL packages (not SADIE). Different papers, different claims.
 
-**Title:** Communication-Aware Hierarchical Multi-Agent Reinforcement Learning for Robust Satellite Custody under Realistic Constraints
+| Package | Paper target | Claim |
+|---------|--------------|--------|
+| `custody_hier/` | MDPI Aerospace / Sensors | Under ISL limits and slot clutter, local MARL sits near the true-detection ceiling; graph fusion + track coast recovers privileged custody. |
+| `eosar_tip/` | MDPI Remote Sensing | Under cloud cover, EO-only wastes passes; a cross-sensor EO–SAR policy (heuristic and/or shared PPO) recovers successful collects. |
 
-**Claim:** Under range-limited ISL, packet dropout, and slot-level false positives, memoryless local policies (greedy or shared-policy PPO) stay near the local true-detection ceiling (~42–49% on HARD). A graph-conditioned controller that fuses agreeing neighbor contacts and coasts the last confirmed track recovers the visibility/privileged ceiling (~90–92%).
+Do not mix metrics across packages. Heuristic names are never aliases for PPO. Iteration 0 is untrained weights.
 
 ## Layout
 
 | Path | Role |
 |------|------|
-| `custody_hier/` | PettingZoo env, graph-attention PPO, heuristics, plots |
-| `custody_hier_results/` | 5-seed metrics, paper figures, PPO training CSVs + checkpoints |
+| `custody_hier/` | Range-limited custody + comm-graph PPO |
+| `custody_hier_results/` | Custody figures, metrics, checkpoints |
+| `eosar_tip/` | Cloud-aware EO–SAR tip-and-cue |
+| `eosar_tip_results/` | EO–SAR figures, metrics, PPO checkpoint |
 | `baseline/marl_custody_model_new_5.py` | Original shared-policy PPO (unchanged v5.2) |
-| `custody_hier/PAPER_DRAFT.md` | Honest numbers for the manuscript |
 
 ## Setup
 
 ```bash
-source /home/dschuster/venv/bin/activate   # or your own env
+source /home/dschuster/venv/bin/activate
 pip install numpy gymnasium pettingzoo torch "ray[rllib]" matplotlib
 cd satellite_RL
 ```
 
-## Reproduce
-
-Heuristic tables and sweep figures (not PPO):
+## Custody (`custody_hier`)
 
 ```bash
 python -m custody_hier.run_experiments --heuristics-only --num-sats 4 --seeds 11 22 33 44 55
-```
-
-HARD (5 seeds): greedy **41.8%**, hier heuristic **90.0%**, privileged **88.6%**.
-
-Train PPO:
-
-```bash
 python -m custody_hier.train --method shared_ppo --preset hard --iters 16 --num-gpus 0 --num-env-runners 2
 python -m custody_hier.train --method hier_comm  --preset hard --iters 20 --num-gpus 0 --num-env-runners 2
 ```
 
-Measured on HARD: shared PPO **2.3% → 49.0%** (iter 16); hier_comm PPO **46.9% → 92.4%** (iter 20). Iteration 0 is untrained weights. Do not use older 93% copy-task logs.
+HARD (5 seeds): greedy **41.8%**, hier heuristic **90.0%**, privileged **88.6%**. Shared PPO **2.3% → 49.0%**; hier_comm PPO **46.9% → 92.4%**.
 
-See `custody_hier/README.md` for method names (heuristics vs RLlib are never mixed).
+## EO–SAR tip-and-cue (`eosar_tip`)
+
+```bash
+python -m eosar_tip.smoke --steps 200 --seed 11
+python -m eosar_tip.evaluate --seeds 11 22 33 44 55 --steps 300
+python -m eosar_tip.run_experiments --seeds 11 22 33 44 55 --steps 300
+python -m eosar_tip.train --preset mixed --iters 16 --num-gpus 0 --num-env-runners 2
+```
+
+MIXED: EO-greedy **~3.6** successful collects/ep; phenomenology **~33.8**; shared PPO **3.0 untrained → 42.0** (iter 16, seeds 11/22/33). Details in `eosar_tip/README.md`.
