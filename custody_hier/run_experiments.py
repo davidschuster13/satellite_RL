@@ -19,12 +19,21 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from .config import EASY, HARD, MEDIUM, with_sats
+from .config import EASY, HARD, HARD_LINK, MEDIUM, with_sats
 from .env import make_env_for_method
-from .evaluate import evaluate_method, rollout_episode
+from .evaluate import (
+    CONTROLLER_METHODS,
+    controller_comparison,
+    controller_csv_text,
+    evaluate_method,
+    format_ceiling_summary,
+    format_controller_table,
+    rollout_episode,
+)
 from .plot import (
     plot_ablation_bars,
     plot_gap_vs_x,
+    plot_hard_comparison,
     plot_rollout_tracks,
     plot_scalability,
     plot_training_curves,
@@ -41,17 +50,48 @@ def _eval(method, cfg, seeds):
     return evaluate_method(method, cfg, list(seeds))
 
 
-def sweep_comm_range(num_sats=4, episodes_seeds=DEFAULT_SEEDS, max_steps=200):
-    # Adjacent 4-plane Walker sats are ~9800 km; HARD default is 11000 km.
-    ranges = [5000, 8000, 10000, 11000, 15000, 20000]
-    series = {m: [] for m in GAP_METHODS}
-    for r in ranges:
-        cfg = replace(HARD, comm_range_km=float(r), max_steps=max_steps)
-        cfg = with_sats(cfg, num_sats)
+# Adjacent 4-plane Walker sats are ~9800 km. Both sweeps use this grid.
+COMM_RANGES = [5000, 8000, 10000, 11000, 15000, 20000]
+# Methods on the communication-sensitive preset: local policies should stay
+# flat; fusion policies should move once the link reaches the neighbor.
+LINK_METHODS = [
+    "greedy",
+    "coast_only",
+    "local_greedy_with_coast",
+    "fusion_only",
+    "hier_heuristic",
+    "privileged",
+]
+
+
+def sweep_comm_range(
+    num_sats=4,
+    episodes_seeds=DEFAULT_SEEDS,
+    max_steps=200,
+    base=None,
+    methods=None,
+):
+    """Custody vs ISL range. Default base is original HARD (often flat)."""
+    base = HARD if base is None else base
+    methods = list(methods or GAP_METHODS)
+    series = {m: [] for m in methods}
+    for r in COMM_RANGES:
+        cfg = with_sats(replace(base, comm_range_km=float(r), max_steps=max_steps), num_sats)
         print(f"  comm_range={r} km", flush=True)
-        for m in GAP_METHODS:
+        for m in methods:
             series[m].append(_eval(m, cfg, episodes_seeds)["custody"])
-    return {"x": ranges, "series": series}
+    return {"x": list(COMM_RANGES), "series": series, "methods": methods}
+
+
+def sweep_comm_range_hard_link(num_sats=4, episodes_seeds=DEFAULT_SEEDS, max_steps=200):
+    """HARD_LINK: one-step coast, heavier clutter, faster targets, FOV wide enough for the 9 800 km neighbor to share a contact."""
+    return sweep_comm_range(
+        num_sats=num_sats,
+        episodes_seeds=episodes_seeds,
+        max_steps=max_steps,
+        base=HARD_LINK,
+        methods=LINK_METHODS,
+    )
 
 
 def sweep_noise(num_sats=4, episodes_seeds=DEFAULT_SEEDS, max_steps=200):
@@ -133,6 +173,16 @@ def main():
     p.add_argument("--num-sats", type=int, default=4)
     p.add_argument("--seeds", type=int, nargs="*", default=list(DEFAULT_SEEDS))
     p.add_argument("--heuristics-only", action="store_true")
+    p.add_argument(
+        "--controllers-only",
+        action="store_true",
+        help="HARD table only: hier, fusion_only, coast_only, local_greedy_with_coast, greedy, privileged",
+    )
+    p.add_argument(
+        "--comm-sweep",
+        action="store_true",
+        help="Custody vs ISL range on HARD_LINK (original HARD preset is not modified)",
+    )
     p.add_argument("--train-iters", type=int, default=30,
                    help="PPO iterations per RL method. 0 = skip training.")
     p.add_argument("--num-gpus", type=int, default=0)
@@ -145,6 +195,46 @@ def main():
     out = Path(args.out)
     fig = out / "figures"
     fig.mkdir(parents=True, exist_ok=True)
+    if args.controllers_only:
+        cfg = with_sats(replace(HARD, max_steps=240), args.num_sats)
+        print("HARD controller ablation", flush=True)
+        rows = controller_comparison(cfg, list(seeds))
+        print(format_controller_table(rows), flush=True)
+        print(flush=True)
+        print(format_ceiling_summary(rows), flush=True)
+        csv_path = out / "controller_comparison.csv"
+        csv_path.write_text(controller_csv_text(rows))
+        plot_ablation_bars(
+            {m: rows[m]["custody"] for m in CONTROLLER_METHODS},
+            fig / "controller_comparison.png",
+            title="HARD controller ablation (heuristics)",
+        )
+        (out / "controller_comparison.json").write_text(json.dumps(rows, indent=2))
+        print(f"Wrote {csv_path} and {fig / 'controller_comparison.png'}", flush=True)
+        return
+    if args.comm_sweep:
+        print("Custody vs ISL range on HARD_LINK", flush=True)
+        link = sweep_comm_range_hard_link(num_sats=args.num_sats, episodes_seeds=seeds, max_steps=200)
+        plot_gap_vs_x(
+            link["series"], link["x"],
+            "ISL range (km)",
+            "HARD_LINK — custody vs communication range",
+            fig / "custody_vs_comm_range_hard_link.png",
+        )
+        csv_path = out / "comm_range_hard_link.csv"
+        with csv_path.open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["comm_range_km", *link["methods"]])
+            for i, r in enumerate(link["x"]):
+                w.writerow([r, *[f"{link['series'][m][i]:.6f}" for m in link["methods"]]])
+        (out / "comm_range_hard_link.json").write_text(json.dumps(link, indent=2))
+        print(f"Wrote {csv_path} and {fig / 'custody_vs_comm_range_hard_link.png'}", flush=True)
+        for m in link["methods"]:
+            ys = " ".join(f"{100*y:.1f}" for y in link["series"][m])
+            print(f"  {m:<24} {ys}", flush=True)
+        return
+    train_hist = {}
+    trained_eval = {}
 
     print("Sweep: communication range (heuristics only)", flush=True)
     comm = sweep_comm_range(num_sats=args.num_sats, episodes_seeds=seeds)
@@ -175,8 +265,26 @@ def main():
     rollout_episode(env, lambda e, o: hierarchical_actions(e), seed=int(seeds[0]))
     plot_rollout_tracks(env, fig / "rollout_tracks.png")
 
-    train_hist = {}
-    trained_eval = {}
+# HARD comparison bar chart (heuristics + any trained finals we already have)
+    hard_means = {
+        "random": comparison["hard"]["random"]["custody"],
+        "greedy": comparison["hard"]["greedy"]["custody"],
+        "auction": comparison["hard"]["auction"]["custody"],
+        "hier_heuristic": comparison["hard"]["hier_heuristic"]["custody"],
+        "privileged": comparison["hard"]["privileged"]["custody"],
+    }
+    # Optional: fold in trained PPO finals if present
+    if "shared_ppo" in trained_eval:
+        hard_means["shared_ppo"] = trained_eval["shared_ppo"]["custody"]
+    if "hier_comm" in trained_eval:
+        hard_means["hier_comm"] = trained_eval["hier_comm"]["custody"]
+
+    plot_hard_comparison(
+        hard_means,
+        fig / "hard_comparison.png",
+        title="HARD preset — mean custody (heuristics + trained PPO if available)",
+    )
+
     if args.train_iters > 0:
         from .train import train as rl_train
 
@@ -243,6 +351,30 @@ def main():
             "centralized_ppo) appear only after PPO training; iter 0 is an untrained net."
         ),
     }
+        # ---- HARD comparison bar chart (always safe) ----
+    hard_means = {}
+    try:
+        hard_block = comparison.get("hard", comparison)
+        for k in ("random", "greedy", "auction", "hier_heuristic", "privileged"):
+            if k in hard_block and "custody" in hard_block[k]:
+                hard_means[k] = hard_block[k]["custody"]
+    except Exception as exc:
+        print(f"hard_means from comparison failed: {exc}", flush=True)
+
+    # Optional trained finals (may be empty on --heuristics-only)
+    for k in ("shared_ppo", "hier_comm"):
+        if k in trained_eval and "custody" in trained_eval[k]:
+            hard_means[k] = trained_eval[k]["custody"]
+
+    if hard_means:
+        plot_hard_comparison(
+            hard_means,
+            fig / "hard_comparison.png",
+            title="HARD preset — mean custody",
+        )
+        print(f"Wrote {fig / 'hard_comparison.png'}", flush=True)
+    else:
+        print("Skipping hard_comparison.png (no custody means available)", flush=True)
     (out / "metrics.json").write_text(json.dumps(payload, indent=2, default=float))
     print(f"Wrote {out / 'metrics.json'} and figures under {fig}", flush=True)
 

@@ -1,0 +1,5 @@
+checkpoint,role,method,custody_mean,custody_std,custody_ci95_low,custody_ci95_high,episode_return_mean,episode_return_std,any_satellite_visibility,local_true_detection_rate,observable_graph_detection_rate,frac_tips_coast,frac_tips_fused,frac_tips_neighbor,n_seeds
+results/checkpoints/local_ppo/best,best,local_ppo,0.486250,0.024677,0.455615,0.516885,3729.050000,197.267220,0.953527,0.557915,0.716988,0.000000,0.000000,0.000000,5.000000
+results/checkpoints/local_ppo/final,final,local_ppo,0.486250,0.017592,0.464411,0.508089,3754.750000,135.052883,0.953527,0.557915,0.716988,0.000000,0.000000,0.000000,5.000000
+results/checkpoints/hierarchical_ppo/best,best,hierarchical_ppo,0.822500,0.045103,0.766506,0.878494,6585.900000,519.083465,0.954357,0.546086,0.696876,0.250427,0.028797,0.144838,5.000000
+results/checkpoints/hierarchical_ppo/final,final,hierarchical_ppo,0.832083,0.045372,0.775756,0.888411,6691.550000,528.440701,0.953527,0.554998,0.692397,0.268839,0.024379,0.183511,5.000000

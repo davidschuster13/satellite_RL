@@ -1,0 +1,68 @@
+{
+  "hier_heuristic": {
+    "custody": 0.4166666666666667,
+    "handoffs": 4.6,
+    "fuel_used": 1.2800000000000002,
+    "comm_volume": 3.0116666666666667,
+    "stress_success": 0.0,
+    "mean_tail_custody": 0.3983333333333333,
+    "custody_std": 0.018587256685996208,
+    "n": 5.0,
+    "source": "heuristic"
+  },
+  "fusion_only": {
+    "custody": 0.41708333333333336,
+    "handoffs": 8.0,
+    "fuel_used": 1.2800000000000002,
+    "comm_volume": 3.0116666666666667,
+    "stress_success": 0.2,
+    "mean_tail_custody": 0.43833333333333335,
+    "custody_std": 0.012318121249245396,
+    "n": 5.0,
+    "source": "heuristic"
+  },
+  "coast_only": {
+    "custody": 0.8095833333333335,
+    "handoffs": 5.4,
+    "fuel_used": 0.0,
+    "comm_volume": 2.986666666666667,
+    "stress_success": 1.0,
+    "mean_tail_custody": 0.825,
+    "custody_std": 0.0396512575112344,
+    "n": 5.0,
+    "source": "heuristic"
+  },
+  "local_greedy_with_coast": {
+    "custody": 0.7216666666666667,
+    "handoffs": 8.2,
+    "fuel_used": 0.0,
+    "comm_volume": 2.986666666666667,
+    "stress_success": 1.0,
+    "mean_tail_custody": 0.7416666666666667,
+    "custody_std": 0.025055493963954865,
+    "n": 5.0,
+    "source": "heuristic"
+  },
+  "greedy": {
+    "custody": 0.41833333333333333,
+    "handoffs": 7.8,
+    "fuel_used": 0.0,
+    "comm_volume": 2.986666666666667,
+    "stress_success": 0.2,
+    "mean_tail_custody": 0.4416666666666667,
+    "custody_std": 0.016319296689638465,
+    "n": 5.0,
+    "source": "heuristic"
+  },
+  "privileged": {
+    "custody": 0.8862500000000001,
+    "handoffs": 0.0,
+    "fuel_used": 0.0,
+    "comm_volume": 2.986666666666667,
+    "stress_success": 1.0,
+    "mean_tail_custody": 0.8783333333333333,
+    "custody_std": 0.05685019300270177,
+    "n": 5.0,
+    "source": "heuristic"
+  }
+}

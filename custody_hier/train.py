@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import os
+from dataclasses import replace
 from pathlib import Path
 from typing import List, Optional
 
@@ -20,7 +21,7 @@ from ray.rllib.env.wrappers.pettingzoo_env import ParallelPettingZooEnv
 from ray.rllib.models import ModelCatalog
 from ray.tune.registry import register_env
 
-from .config import EnvConfig, PRESETS, with_sats
+from .config import PPOHyperParams, PRESETS, EnvConfig, format_experiment_config, with_sats
 from .env import make_env_for_method
 from .evaluate import evaluate_algo
 from .models import CommGraphHierModel, FlatMLPModel
@@ -28,7 +29,17 @@ from .models import CommGraphHierModel, FlatMLPModel
 ModelCatalog.register_custom_model("comm_graph_hier", CommGraphHierModel)
 ModelCatalog.register_custom_model("flat_mlp", FlatMLPModel)
 
-RL_METHODS = ("shared_ppo", "ippo", "centralized_ppo", "hier_comm")
+# ppo_fusion / ppo_coast / ppo_local_coast are flat-tip PPO configs on the
+# ablation observation modes. They are not part of the default training loop.
+RL_METHODS = (
+    "shared_ppo",
+    "ippo",
+    "centralized_ppo",
+    "hier_comm",
+    "ppo_fusion",
+    "ppo_coast",
+    "ppo_local_coast",
+)
 
 
 def _mean_return(res: dict) -> float:
@@ -68,18 +79,26 @@ def build_trainer(
     num_gpus: int = 0,
     num_env_runners: int = 2,
     train_batch_size: int = 4096,
+    ppo: Optional[PPOHyperParams] = None,
 ):
+    hp = replace(
+        ppo or PPOHyperParams(),
+        train_batch_size=int(train_batch_size),
+        num_env_runners=int(num_env_runners),
+        num_gpus=int(num_gpus),
+    )
     dummy = make_env_for_method(method, cfg)
     obs_sp = dummy.observation_space("sat_0")
     act_sp = dummy.action_space("sat_0")
-    env_name = f"custody_{method}_{id(cfg)}"
+    # Stable name so a later process can register the same env and restore weights.
+    env_name = f"custody_{method}"
     register_env(env_name, _env_creator(method, cfg))
 
     use_hier_model = method in ("hier_comm", "hier", "hierarchical")
     model_cfg = {
         "custom_model": "comm_graph_hier" if use_hier_model else "flat_mlp",
-        "custom_model_config": {"hid": 128},
-        "vf_share_layers": True,
+        "custom_model_config": {"hid": hp.hidden_size, "attn_mask_fill": hp.attn_mask_fill},
+        "vf_share_layers": hp.vf_share_layers,
     }
 
     if method == "ippo":
@@ -103,15 +122,15 @@ def build_trainer(
         .environment(env_name)
         .framework("torch")
         .training(
-            train_batch_size=train_batch_size,
-            minibatch_size=min(1024, train_batch_size),
-            num_sgd_iter=8,
-            lr=3e-4,
-            gamma=0.99,
-            lambda_=0.95,
-            entropy_coeff=0.02,
-            clip_param=0.2,
-            vf_clip_param=20.0,
+            train_batch_size=hp.train_batch_size,
+            minibatch_size=hp.effective_minibatch(),
+            num_sgd_iter=hp.num_sgd_iter,
+            lr=hp.lr,
+            gamma=hp.gamma,
+            lambda_=hp.lambda_,
+            entropy_coeff=hp.entropy_coeff,
+            clip_param=hp.clip_param,
+            vf_clip_param=hp.vf_clip_param,
             model=model_cfg,
         )
         .multi_agent(policies=policies, policy_mapping_fn=map_fn)
@@ -140,6 +159,19 @@ def train(
         raise ValueError(f"method must be one of {RL_METHODS}, got {method}")
     cfg = with_sats(PRESETS[preset], num_sats)
     seeds = list(eval_seeds or [11, 22, 33])
+    hp = replace(
+        PPOHyperParams(),
+        train_batch_size=int(train_batch_size),
+        num_env_runners=int(num_env_runners),
+        num_gpus=int(num_gpus),
+    )
+    config_text = format_experiment_config(
+        cfg, preset=preset, ppo=hp, method=method, eval_seeds=seeds,
+    )
+    print(config_text, flush=True)
+    if out_dir:
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(out_dir) / "experiment_config.txt").write_text(config_text)
     ray.init(ignore_reinit_error=True)
     ModelCatalog.register_custom_model("comm_graph_hier", CommGraphHierModel)
     ModelCatalog.register_custom_model("flat_mlp", FlatMLPModel)

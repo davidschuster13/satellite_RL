@@ -1,0 +1,217 @@
+{
+  "hlines": {
+    "random": 0.32361111111111107,
+    "greedy": 0.30277777777777776,
+    "hier_heuristic": 0.93125
+  },
+  "hist": {
+    "shared_ppo": [
+      {
+        "iter": 0,
+        "return": NaN,
+        "custody": 0.4791666666666667,
+        "custody_std": 0.004500514373894357
+      },
+      {
+        "iter": 1,
+        "return": 10926.125,
+        "custody": 0.9354166666666667,
+        "custody_std": 0.009001028747788664
+      },
+      {
+        "iter": 2,
+        "return": 11442.125,
+        "custody": 0.9409722222222222,
+        "custody_std": 0.005468061023619294
+      },
+      {
+        "iter": 3,
+        "return": 12541.375,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 4,
+        "return": 14004.79411764706,
+        "custody": 0.9368055555555556,
+        "custody_std": 0.006874649261535854
+      },
+      {
+        "iter": 5,
+        "return": 15140.119047619048,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 6,
+        "return": 16215.14,
+        "custody": 0.9340277777777778,
+        "custody_std": 0.0049104637582398965
+      },
+      {
+        "iter": 7,
+        "return": 17304.55172413793,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 8,
+        "return": 18560.985294117647,
+        "custody": 0.9361111111111112,
+        "custody_std": 0.005196746370519344
+      },
+      {
+        "iter": 9,
+        "return": 19453.21052631579,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 10,
+        "return": 20319.630952380954,
+        "custody": 0.9368055555555556,
+        "custody_std": 0.005196746370519345
+      },
+      {
+        "iter": 11,
+        "return": 21022.891304347828,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 12,
+        "return": 22029.28,
+        "custody": 0.93125,
+        "custody_std": 0.005892556509887875
+      },
+      {
+        "iter": 13,
+        "return": 23472.0,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 14,
+        "return": 24820.18,
+        "custody": 0.93125,
+        "custody_std": 0.005892556509887875
+      },
+      {
+        "iter": 15,
+        "return": 26160.02,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 16,
+        "return": 27172.19,
+        "custody": 0.93125,
+        "custody_std": 0.005892556509887875
+      }
+    ],
+    "hier_comm": [
+      {
+        "iter": 0,
+        "return": NaN,
+        "custody": 0.47430555555555554,
+        "custody_std": 0.001964185503295985
+      },
+      {
+        "iter": 1,
+        "return": -1591.5,
+        "custody": 0.9298611111111111,
+        "custody_std": 0.006440012844094268
+      },
+      {
+        "iter": 2,
+        "return": -964.0625,
+        "custody": 0.9284722222222221,
+        "custody_std": 0.005468061023619346
+      },
+      {
+        "iter": 3,
+        "return": 149.79166666666666,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 4,
+        "return": 1851.5,
+        "custody": 0.9319444444444445,
+        "custody_std": 0.008038775626937679
+      },
+      {
+        "iter": 5,
+        "return": 3256.285714285714,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 6,
+        "return": 4505.16,
+        "custody": 0.9333333333333332,
+        "custody_std": 0.007414637675021718
+      },
+      {
+        "iter": 7,
+        "return": 5534.5344827586205,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 8,
+        "return": 6880.279411764706,
+        "custody": 0.9298611111111111,
+        "custody_std": 0.006440012844094268
+      },
+      {
+        "iter": 9,
+        "return": 7904.618421052632,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 10,
+        "return": 8782.940476190477,
+        "custody": 0.9291666666666666,
+        "custody_std": 0.005892556509887928
+      },
+      {
+        "iter": 11,
+        "return": 9545.304347826086,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 12,
+        "return": 10699.79,
+        "custody": 0.93125,
+        "custody_std": 0.005892556509887875
+      },
+      {
+        "iter": 13,
+        "return": 12404.81,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 14,
+        "return": 13995.2,
+        "custody": 0.9333333333333332,
+        "custody_std": 0.006133167268283206
+      },
+      {
+        "iter": 15,
+        "return": 15689.35,
+        "custody": NaN,
+        "custody_std": NaN
+      },
+      {
+        "iter": 16,
+        "return": 16805.22,
+        "custody": 0.93125,
+        "custody_std": 0.007414637675021769
+      }
+    ]
+  }
+}

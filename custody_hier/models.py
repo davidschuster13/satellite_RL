@@ -42,7 +42,9 @@ class CommGraphHierModel(TorchModelV2, nn.Module):
         TorchModelV2.__init__(self, obs_space, action_space, num_outputs, model_config, name)
         nn.Module.__init__(self)
         self._id, self._self, self._asg, self._tgt, self._msg, self._mask = _obs_slices()
-        hid = int(model_config.get("custom_model_config", {}).get("hid", 128))
+        custom = model_config.get("custom_model_config", {}) or {}
+        hid = int(custom.get("hid", 128))
+        self._attn_mask_fill = float(custom.get("attn_mask_fill", -1.0e9))
         self.enc_self = nn.Sequential(
             nn.Linear(MAX_SATS + 3 + MAX_TARGETS + 1 + MAX_TARGETS * FEATURES_PER_TARGET, hid),
             nn.Tanh(),
@@ -72,7 +74,7 @@ class CommGraphHierModel(TorchModelV2, nn.Module):
         mask = obs[:, self._mask] > 0  # (b, K)
         h_m = self.enc_msg(msgs)  # (b, K, hid)
         scores = self.attn(h_m).squeeze(-1)  # (b, K)
-        scores = scores.masked_fill(~mask, -1e9)
+        scores = scores.masked_fill(~mask, self._attn_mask_fill)
         # if no neighbors, attention mass dumps to a dummy zero message
         empty = ~mask.any(dim=-1, keepdim=True)
         scores = torch.where(empty, torch.zeros_like(scores), scores)
@@ -96,7 +98,8 @@ class FlatMLPModel(TorchModelV2, nn.Module):
         TorchModelV2.__init__(self, obs_space, action_space, num_outputs, model_config, name)
         nn.Module.__init__(self)
         self._id, self._self, self._asg, self._tgt, _, _ = _obs_slices()
-        hid = 128
+        custom = model_config.get("custom_model_config", {}) or {}
+        hid = int(custom.get("hid", 128))
         in_dim = MAX_SATS + 3 + MAX_TARGETS + 1 + MAX_TARGETS * FEATURES_PER_TARGET
         self.net = nn.Sequential(nn.Linear(in_dim, hid), nn.Tanh(), nn.Linear(hid, hid), nn.Tanh())
         self.logits = nn.Linear(hid, num_outputs)

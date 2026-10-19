@@ -1,0 +1,2 @@
+nonprivileged-coast-v1
+Trained by custody_hier.run_paper_results on the non-privileged coast.

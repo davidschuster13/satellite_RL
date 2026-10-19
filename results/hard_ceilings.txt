@@ -1,0 +1,15 @@
+HARD detection ceilings
+Seeds: 11 22 33 44 55
+Episode length: 240 steps, including the initial sensor frame
+Measured on local_greedy (no maneuvers), so the geometry is the HARD constellation.
+The graph rate is the non-privileged fusion + coast rule on a private track.
+Means are pooled over sensor frames. ± is the sample standard deviation across seeds.
+
+any_satellite_visibility          95.4%  ± 0.5
+local_true_detection_rate         55.8%  ± 1.2
+observable_graph_detection_rate   71.7%  ± 3.3
+
+any_satellite_visibility: fraction of target-frames in at least one true FOV.
+local_true_detection_rate: memoryless contact on the true target, per agent, given that agent's true FOV.
+observable_graph_detection_rate: same conditional rate after fusion and coast.
+A non-privileged tip is credit-worthy only inside the configured credit gate and the true FOV.

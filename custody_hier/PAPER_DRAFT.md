@@ -2,7 +2,7 @@
 
 **Title:** Communication-Aware Hierarchical Multi-Agent Reinforcement Learning for Robust Satellite Custody under Realistic Constraints
 
-Numbers below replace all earlier draft tables. They come from the current `custody_hier` env (fusion + track coast on graph/privileged modes; local mode has neither). Heuristic names are heuristics. PPO names are RLlib. Do not mix them.
+**STALE CUSTODY TABLES.** The percentages below (41.8 / 90.0 / 92.4 / 88.6 and the sweeps) were measured while graph coast read true FOV and true detections. That leak is removed. Do not cite those custody numbers until the heuristic and PPO runs are repeated. The idle ceiling in the next section is the recomputed, non-privileged figure.
 
 Seeds for heuristic tables/sweeps: **11, 22, 33, 44, 55**. PPO eval during training used seeds **11, 22, 33**. Figures: `custody_hier_results/figures/`. Raw JSON: `custody_hier_results/metrics.json`.
 
@@ -20,7 +20,7 @@ Persistent custody of moving ground targets is easy when every satellite has cle
 
 A non-privileged tip holds only if the satellite is in true FOV **and** the reported (possibly fused/coasted) contact is on the true target. Privileged credit is true-FOV geometry.
 
-Measured idle ceilings (N=4, 3 seeds): visibility ≈ **95%**; local true_det ≈ **57%**; graph true_det after fusion+coast ≈ **93%**.
+Measured idle ceilings after the non-privileged coast (HARD, N=4, seeds 11/22/33, 240 steps, no tips). Visibility (target in at least one true FOV) ≈ **95%**. True-detection rate given true FOV: local ≈ **57%**; graph after observable fusion+coast ≈ **61%** (was **93%** when coast was allowed to read true FOV). The old 93% figure is not usable.
 
 ## Heuristic comparison (5 seeds)
 

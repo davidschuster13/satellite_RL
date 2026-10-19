@@ -40,7 +40,13 @@ source /home/dschuster/venv/bin/activate
 python -m custody_hier.run_experiments --heuristics-only --num-sats 4 --seeds 11 22 33 44 55
 ```
 
-HARD (5 seeds, current env): greedy **41.8%**, hier_heuristic **90.0%**, privileged **88.6%**. These are **not** PPO. Figures land in `custody_hier_results/figures/`. Numbers: `PAPER_DRAFT.md` and `metrics.json`.
+The 90% hier figure in `PAPER_DRAFT.md` used the privileged coast and is **not** valid. After the observable-coast fix, rerun:
+
+```bash
+python -m custody_hier.evaluate --seeds 11 22 33 44 55
+```
+
+That writes `custody_hier_results/controller_comparison.csv`. Greedy and privileged on that rerun match the old HARD numbers (41.8% and 88.6%). The fusion+coast heuristic does not.
 
 ## Train real PPO (required for training_curves.png)
 
@@ -71,11 +77,21 @@ Do not use older 93% copy-task logs.
 
 | Name | Information | Action |
 |------|-------------|--------|
-| `greedy` | Local noisy detections + ghosts | Tip nearest blob (heuristic) |
+| `greedy` | Local noisy detections, no memory | Tip nearest blob |
+| `local_greedy_with_coast` | Local observable coast, no fusion | Same greedy on coasted slots |
+| `coast_only` | Local observable coast, no neighbor messages | Tip the local track, else greedy |
+| `fusion_only` | Graph fusion, coast off (`max_coast_age = 0`) | Same tip+Δv controller as hier |
+| `hier_heuristic` | Fusion + observable coast | Tip confirmed/coasted track + Δv |
+| `privileged` | True FOV geometry | Exclusive nearest visible |
 | `shared_ppo` / `ippo` | Local obs, trained PPO | Discrete tip |
-| `auction` / `hier_heuristic` | ISL graph | Confirmed-detection assignment (heuristic) |
-| `centralized_ppo` | Privileged obs, trained PPO | Discrete tip |
+| `ppo_fusion` / `ppo_coast` / `ppo_local_coast` | Ablation obs modes, not trained by default | Flat tip |
 | `hier_comm` | Graph attention, trained PPO | Assignment + Δv |
+
+HARD controller table (heuristics only):
+
+```bash
+python -m custody_hier.evaluate --seeds 11 22 33 44 55
+```
 
 ## Environment knobs (`custody_hier/config.py`)
 
@@ -83,7 +99,12 @@ Do not use older 93% copy-task logs.
 - `sensor_noise_std`, `false_positive_rate`
 - Keplerian + J2 (`custody_hier/orbits.py`)
 - `fuel_init`, `fuel_dv_cost`
-- Presets: `EASY`, `MEDIUM`, `HARD`
+- Presets: `EASY`, `MEDIUM`, `HARD`, `HARD_LINK`
+- `HARD_LINK` keeps HARD's constellation and scoring, but coast lasts 1 step, false positives are 0.65, targets move faster, and FOV is 78° so the ~9 800 km neighbor can share a contact. Use it for the ISL-range curve. `HARD` itself is unchanged.
+
+```bash
+python -m custody_hier.run_experiments --comm-sweep --seeds 11 22 33 44 55
+```
 
 ## Original baseline
 

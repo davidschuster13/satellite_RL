@@ -50,10 +50,17 @@ def auction_actions(env: RealisticCustodyEnv) -> Dict[str, int]:
                 continue
             conf = env.det_conf[s, t]
             tracked = bool(getattr(env, "track_on", np.zeros((n, nt)))[s, t])
-            if conf >= 0.45 or tracked:
+            if conf >= float(env.cfg.coast_conf_min) or tracked:
                 d = ang_dist_deg(env.lat[s], env.lon[s], env.det_lat[s, t], env.det_lon[s, t])
-                # prefer unheld targets, then already-chosen, then distance
-                pri = (0 if t not in held and t not in used_t else 1, -conf, d)
+                # A coasted track outranks an untracked high-conf contact.
+                # Among tracks, prefer an unheld target, then the nearest.
+                # Confidence is not allowed to outrank distance: a fused
+                # agreement must not pull the tip off the coasted slot.
+                pri = (
+                    0 if t not in held and t not in used_t else 1,
+                    0 if tracked else 1,
+                    d,
+                )
                 confirmed.append((pri, t))
         if confirmed:
             confirmed.sort()
@@ -75,24 +82,37 @@ def auction_actions(env: RealisticCustodyEnv) -> Dict[str, int]:
 
 
 def hierarchical_actions(env: RealisticCustodyEnv) -> Dict[str, np.ndarray]:
-    """High-level graph auction + low-level small Δv toward assigned target if out of FOV."""
+    """Fusion+coast auction. A holder with a live track re-tips that target.
+
+    The shared auction prefers an unheld target. With fusion, a second true
+    track is often visible, and that preference makes the holder abandon a
+    good coast. Re-tipping the held track restores persistent custody.
+    """
     tips = auction_actions(env)
+    for s, agent in enumerate(env.agents):
+        for t in range(env.num_targets):
+            if env.current_custody[t] == s and env.track_on[s, t] and env.det_vis[s, t]:
+                tips[agent] = t + 1
+                break
     actions = {}
     for s, agent in enumerate(env.agents):
         tip = tips[agent]
         man = 0
         t = tip - 1
-        if t >= 0 and env.fuel[s] > env.cfg.fuel_dv_cost * 1.5:
-            if not env.true_visible[s, t] and env.det_vis[s, t]:
-                # crude: if target is north of subpoint, +N, else prograde as exploration
+        # Observable only: maneuver toward a coasted track whose pointing is
+        # outside the FOV. Do not read true FOV, and do not chase an untracked ghost.
+        if (
+            t >= 0
+            and env.track_on[s, t]
+            and env.fuel[s] > env.cfg.fuel_dv_cost * env.cfg.hier_fuel_margin
+        ):
+            offset = ang_dist_deg(env.lat[s], env.lon[s], env.det_lat[s, t], env.det_lon[s, t])
+            if offset > env.cfg.fov_deg:
                 dlat = env.det_lat[s, t] - env.lat[s]
                 if abs(dlat) > 2.0:
                     man = 3 if dlat > 0 else 4
                 else:
                     man = 1
-            # do not maneuver if already holding and visible
-            if env.current_custody[t] == s and env.true_visible[s, t]:
-                man = 0
         actions[agent] = np.array([tip, man], dtype=np.int64)
     return actions
 
@@ -100,13 +120,16 @@ def hierarchical_actions(env: RealisticCustodyEnv) -> Dict[str, np.ndarray]:
 def policy_fn(method: str):
     """Heuristic controllers only. RL method names are *not* aliases."""
     m = method.lower()
-    if m in ("greedy", "flat"):
+    if m in ("greedy", "flat", "local_greedy_with_coast"):
         return greedy_actions
-    if m in ("auction",):
+    if m in ("auction", "coast_only"):
+        # coast_only: same tip rule, but the env has no fusion and no neighbor conf.
+        # Slots qualify via the local track (track_on), then greedy bootstrap.
         return auction_actions
     if m in ("privileged", "oracle"):
         return _privileged_greedy
-    if m in ("hier_heuristic", "hierarchical_heuristic"):
+    if m in ("hier_heuristic", "hierarchical_heuristic", "fusion_only"):
+        # fusion_only uses this controller on obs_mode='fusion' (coast off).
         return hierarchical_actions
     if m in ("random",):
         return random_actions

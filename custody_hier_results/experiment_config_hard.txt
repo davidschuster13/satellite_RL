@@ -1,0 +1,91 @@
+Experiment config — preset hard
+
+Constellation and episode
+  satellites N = 4, targets = 2
+  episode length = 240 steps, dt = 60 s
+  altitude = 550 km, inclination = 45 deg
+  FOV = 58 deg, in-plane pair spacing (N>=8) = 25 deg
+  ISL range = 11000 km, packet dropout = 0.35
+  evaluation seeds = [11, 22, 33, 44, 55]
+
+Sensors
+  noise std = 0.16 deg
+  false positive = 0.4, false negative = 0.1
+
+Fusion
+  clustering radius = 4 deg
+  minimum agreement count = 2 reported contacts
+  neighbor confidence per agreeing contact = 0.5 (clipped to 1)
+  high-confidence threshold = 0.45
+  A component adopts the mean of the largest in-radius cluster on a slot
+  only when that cluster has at least the minimum agreement count.
+  A satellite adopts it when it reported the slot or a direct neighbor is in the cluster.
+
+Coast (non-privileged)
+  MAX_COAST_AGE = 4 steps
+  consistency multiplier = 1.5 × sensor noise
+  persist lower bound = 3.5 deg
+  operative consistency gate = 3.5 deg
+  Gate = max(multiplier × sensor noise, persist lower bound).
+  The coast rule does not read true FOV, true detection, or the credit gate.
+
+Credit / tip acceptance
+  floor = 5 deg
+  noise term = 3 × sensor noise + 2 deg
+  operative credit gate = 5 deg
+  A non-privileged tip holds custody only if the target is in true FOV and the
+  reported contact (after fusion and coast) is inside this gate of the true target.
+  Privileged credit uses true FOV only.
+
+Fuel and power
+  Fuel unit: dimensionless tank fraction (1 = full tank), not kilograms.
+  initial fuel = 0.38
+  Δv cost = 0.08 tank fraction per accepted maneuver
+  Δv magnitude = 2 m/s in the RTN frame (prograde, retrograde, +normal, -normal)
+  A Δv command is rejected when remaining fuel is below the Δv cost.
+  Hierarchical heuristic maneuvers only while fuel > 1.5 × Δv cost.
+  initial power = 1 (dimensionless)
+  tip power cost = 0.004, regen per step = 0.003
+  a tip is issued only while power > 0.05
+
+Target motion
+  Constant velocity, sampled once at episode start.
+  lat rate ~ Uniform[-0.02, 0.02] deg/step
+  lon rate ~ Uniform[-0.1, 0.1] deg/step
+  latitude clipped to ±50 deg; longitude wrapped to [-180, 180]
+  Spawn: target t at satellite (t mod N) subpoint, plus
+  Uniform[-4, 4] deg lat and
+  Uniform[-8, 8] deg lon,
+  with spawn latitude clipped to ±42 deg.
+
+Reward (added every step)
+  local +6  holder re-tips a credit-worthy contact while the target is in true FOV
+  local -7  holder is in true FOV but the tip is not credit-worthy; custody drops
+  local -10  holder leaves true FOV; custody drops
+  local +14  a free satellite acquires an uncovered target with a credit-worthy tip
+  local -3  active tip whose reported contact is outside the credit gate
+  team +10 × (targets held)
+  team +14  when every target is held
+  team +8 × (targets newly acquired this step)
+  team -4 × (satellites that command a nonzero Δv)
+  Each agent's reward is the team sum plus its own local terms.
+
+PPO (hier_comm)
+  steps per iteration (train_batch_size) = 4096
+  minibatch size = 1024 (configured 1024)
+  SGD epochs per iteration = 8
+  learning rate = 0.0003, gamma = 0.99, GAE lambda = 0.95
+  clip = 0.2, value clip = 20, entropy coeff = 0.02
+  env runners = 2, GPUs = 0
+  hidden size = 128, activation = tanh, value head shares the trunk = True
+  hier_comm uses CommGraphHierModel and MultiDiscrete tip + Δv.
+  shared_ppo, ippo, centralized_ppo, and the ablation PPO aliases use FlatMLPModel
+  (neighbor block ignored) and a flat tip action.
+  Self encoder input dim = 52. Message dim = 18. Neighbor slots = 6.
+  Graph net: Linear(self → hid) + tanh; Linear(message → hid) + tanh;
+  attention score Linear(hid → 1); fuse Linear(2·hid → hid) + tanh + Linear(hid → hid) + tanh;
+  policy Linear(hid → actions); value Linear(hid → 1).
+  Flat net: Linear(self → hid) + tanh + Linear(hid → hid) + tanh, then the same heads.
+  Attention mask: a neighbor slot is live when its mask bit is +1 and empty when it is -1.
+  Empty-slot logits are filled with -1e+09 before softmax.
+  If every slot is empty, attention weights are set to 0 and the context vector is 0.
